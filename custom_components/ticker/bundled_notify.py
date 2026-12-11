@@ -22,6 +22,7 @@ from .const import (
     NOTIFY_SERVICE_TIMEOUT,
 )
 from .discovery import async_get_notify_services_for_person
+from .notify_dispatch import resolve_notify_call
 from .formatting import (
     detect_delivery_format,
     inject_navigate_to,
@@ -172,7 +173,6 @@ async def async_send_bundled_notification(
     for service_id in final_devices:
         service_info = service_lookup.get(service_id, {})
         service_name_display = service_info.get("name", service_id)
-        domain, service_name = service_id.split(".", 1)
 
         # F-16: Detect delivery format for this service
         delivery_format = detect_delivery_format(service_id)
@@ -224,13 +224,9 @@ async def async_send_bundled_notification(
                 data.setdefault("channel", android_channel)
 
         try:
+            call = resolve_notify_call(hass, service_id, service_data)
             await asyncio.wait_for(
-                hass.services.async_call(
-                    domain,
-                    service_name,
-                    service_data,
-                    blocking=True,
-                ),
+                hass.services.async_call(*call, blocking=True),
                 timeout=NOTIFY_SERVICE_TIMEOUT,
             )
             _LOGGER.info(

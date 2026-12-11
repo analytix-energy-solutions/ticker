@@ -31,6 +31,7 @@ from ..formatting import (
     resolve_ios_platform,
     transform_payload_for_format,
 )
+from ..notify_dispatch import list_notify_entity_targets, resolve_notify_call
 from ..recipient_tts import (
     _is_cast_target,
     _play_chime,
@@ -158,6 +159,11 @@ async def ws_get_available_notify_services(
             "name": service_name,
             "detected_format": detected,
         })
+    # Notify entities (HA's replacement for legacy notify services).
+    known = excluded | {s["service"] for s in result}
+    known |= {f"notify.{name}" for name in notify_services_map}
+    for target in list_notify_entity_targets(hass, known):
+        result.append({**target, "detected_format": DELIVERY_FORMAT_RICH})
     connection.send_result(msg["id"], {"services": result})
 
 
@@ -317,8 +323,6 @@ async def _test_push_recipient(
             })
             continue
 
-        domain, svc_name = service.split(".", 1)
-
         if delivery_format == DELIVERY_FORMAT_PERSISTENT:
             call_domain = "persistent_notification"
             call_service = "create"
@@ -328,9 +332,9 @@ async def _test_push_recipient(
                 "notification_id": payload.get("notification_id"),
             }
         else:
-            call_domain = domain
-            call_service = svc_name
-            call_data = payload
+            call_domain, call_service, call_data = resolve_notify_call(
+                hass, service, payload,
+            )
 
         try:
             await hass.services.async_call(

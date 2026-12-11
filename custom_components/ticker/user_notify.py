@@ -23,6 +23,7 @@ from .const import (
 )
 from .actions import build_action_payload, resolve_action_set
 from .discovery import async_get_notify_services_for_person
+from .notify_dispatch import resolve_notify_call
 from .formatting import (
     detect_delivery_format,
     inject_critical_payload,
@@ -320,7 +321,6 @@ async def async_send_notification(
     async def _send_to_device(service_id: str) -> None:
         service_info = service_lookup.get(service_id, {})
         service_name_display = service_info.get("name", service_id)
-        domain, service_name = service_id.split(".", 1)
 
         # F-16: Detect delivery format for this service
         delivery_format = detect_delivery_format(service_id)
@@ -386,13 +386,9 @@ async def async_send_notification(
                 service_data["data"]["channel"] = android_channel
 
         try:
+            call = resolve_notify_call(hass, service_id, service_data)
             await asyncio.wait_for(
-                hass.services.async_call(
-                    domain,
-                    service_name,
-                    service_data,
-                    blocking=True,
-                ),
+                hass.services.async_call(*call, blocking=True),
                 timeout=NOTIFY_SERVICE_TIMEOUT,
             )
             _LOGGER.info(
