@@ -41,6 +41,7 @@ from .formatting import (
     resolve_ios_platform,
     transform_payload_for_format,
 )
+from .notify_dispatch import resolve_notify_call
 from .recipient_tts import (
     async_send_tts,
     log_delivery_failure,
@@ -259,10 +260,12 @@ async def _async_send_push(
                 payload["data"]["channel"] = android_channel
 
         try:
-            domain, service_name = service_id.split(".", 1)
+            domain, service_name, call_data = resolve_notify_call(
+                hass, service_id, payload,
+            )
             await asyncio.wait_for(
                 hass.services.async_call(
-                    domain, service_name, payload, blocking=True
+                    domain, service_name, call_data, blocking=True
                 ),
                 timeout=NOTIFY_SERVICE_TIMEOUT,
             )
