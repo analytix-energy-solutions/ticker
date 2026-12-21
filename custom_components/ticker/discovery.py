@@ -21,6 +21,12 @@ _discovery_cache: dict[str, dict[str, Any]] = {}
 _cache_timestamp: float = 0.0
 
 
+def device_config_entry_ids(device: Any) -> list[str]:
+    """Return the config entry ids of a device (newer cores have a single one)."""
+    entry_id = getattr(device, "config_entry_id", None)
+    return [entry_id] if isinstance(entry_id, str) else list(device.config_entries)
+
+
 def _is_cache_valid() -> bool:
     """Check if the cache is still valid based on TTL."""
     global _cache_timestamp
@@ -212,7 +218,7 @@ async def async_discover_notify_services(
             device = device_reg.async_get(entity.device_id)
             if not device:
                 continue
-            for entry_id in device.config_entries:
+            for entry_id in device_config_entry_ids(device):
                 entry = hass.config_entries.async_get_entry(entry_id)
                 if not entry or entry.domain != "mobile_app":
                     continue

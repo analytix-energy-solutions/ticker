@@ -88,3 +88,13 @@ class TestBug092CheckDeviceIos:
         device_reg = _device_reg_with_device("dev1", ["entry_a"])
 
         assert _check_device_ios(hass, device_reg, "dev1") is True
+
+    def test_single_config_entry_id_attribute(self):
+        """Newer cores expose config_entry_id instead of config_entries."""
+        hass = _hass_with_entries({"entry_a": _config_entry("mobile_app", os_name="iOS")})
+        device = MagicMock(spec=["config_entry_id"])
+        device.config_entry_id = "entry_a"
+        device_reg = MagicMock()
+        device_reg.async_get = MagicMock(return_value=device)
+
+        assert _check_device_ios(hass, device_reg, "dev1") is True
