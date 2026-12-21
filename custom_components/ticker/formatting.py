@@ -32,6 +32,7 @@ from .const import (
     SMART_TAG_MODE_CATEGORY,
     SMART_TAG_MODE_TITLE,
 )
+from .discovery import device_config_entry_ids
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -405,7 +406,7 @@ def _check_device_ios(
     device = device_reg.async_get(device_id)
     if not device:
         return False
-    for entry_id in device.config_entries:
+    for entry_id in device_config_entry_ids(device):
         entry = hass.config_entries.async_get_entry(entry_id)
         if not entry or entry.domain != "mobile_app":
             continue
