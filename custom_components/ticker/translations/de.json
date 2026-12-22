@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ticker",
+        "description": "Richte die Ticker-Benachrichtigungszentrale für Home Assistant ein."
+      }
+    },
+    "abort": {
+      "already_configured": "Ticker ist bereits eingerichtet."
+    }
+  },
+  "exceptions": {
+    "no_config_entry": {
+      "message": "Die Ticker-Integration ist noch nicht eingerichtet. Füge sie unter Einstellungen > Geräte & Dienste hinzu."
+    },
+    "entry_not_loaded": {
+      "message": "Die Ticker-Integration ist nicht geladen. Prüfe die Protokolle auf Fehler."
+    },
+    "invalid_category": {
+      "message": "Kategorie {category} nicht gefunden. Prüfe den Namen oder die ID der Kategorie."
+    }
+  }
+}
